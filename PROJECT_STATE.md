@@ -8,6 +8,10 @@ Keep replies short; update this file after each milestone.
 Direction from 2026-11-18: `vision /future_direction.txt` (nine goals, extends the mandate; summary in CLAUDE.md
 "Future direction"). Choose the next milestones from it; existing functionality stays.
 
+## FROZEN 2026-11-27 (the user's choice)
+Development paused at `37f230d` (tag `freeze-2026-11-27`) while the user studies how the whole system works.
+No new feature work until the user says to resume. Resume from `docs/next-2026-11-23.md`.
+
 ## Assessment (2026-11-14, verified by reading code, not reports)
 - Real and reusable: Debian 13 image build (amd64 + Pi 5 arm64), `agentd` (Rust; planner loop, strict directive
   validation, replan budget, 30 s kill, SIGUSR1 stop), root broker with compiled-in policy + approvals + audit,
