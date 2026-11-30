@@ -62,6 +62,11 @@ check broker_ready_at_boot $?
 upto 60 systemctl is-active -q gdm; check gdm_on_screen $?
 [ -z "$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000')" ]; check no_account_in_image $?
 upto 120 pgrep -u gnome-initial-setup -f /usr/libexec/gnome-initial-setup >/dev/null; check initial_setup_on_screen $?
+# Pi 5 fixes 2026-11-30: system accounts get no runner sockets; languages to choose from; rtkit for audio/shell.
+G=$(id -u gnome-initial-setup); systemctl is-active -q user-runtime-dir@$G && ! test -e /run/agentd-apps/$G.sock
+check no_runner_for_system_account $?
+locale -a | grep -qx hi_IN.utf8 && grep -qx LANG=en_US.UTF-8 /etc/default/locale; check locales_generated $?
+systemctl is-enabled -q rtkit-daemon 2>/dev/null || systemctl cat rtkit-daemon >/dev/null; check rtkit_installed $?
 sleep 8; echo "SHOT setup"; sleep 4
 # The account, created the way gnome-initial-setup creates it (AccountsService, administrator), and its "done" mark.
 busctl call org.freedesktop.Accounts /org/freedesktop/Accounts org.freedesktop.Accounts CreateUser ssi person 'Test Person' 1 >/dev/null

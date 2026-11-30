@@ -26,11 +26,13 @@ deb http://deb.debian.org/debian trixie-updates main non-free-firmware
 deb http://security.debian.org/debian-security trixie-security main non-free-firmware"
 # Desktop for the person: GNOME (works without the agent). Nautilus double-click on a document opens it through agentd so
 # the agent works in that window. zenity + pkexec: the key step. dconf-cli: the dock defaults.
-PKGS=systemd-sysv,dbus,polkitd,libpam-systemd,network-manager,wpasupplicant,systemd-timesyncd,gnome-core,gdm3,gnome-initial-setup,gnome-console,zenity,pkexec,dconf-cli,xwayland,xdg-utils,shared-mime-info,desktop-file-utils,fonts-dejavu-core
+PKGS=systemd-sysv,dbus,polkitd,libpam-systemd,network-manager,wpasupplicant,systemd-timesyncd,gnome-core,gdm3,gnome-initial-setup,gnome-console,zenity,pkexec,dconf-cli,xwayland,xdg-utils,shared-mime-info,desktop-file-utils,fonts-dejavu-core,locales,rtkit
 # Application layer: the sandbox, and LibreOffice Writer as the first operated application. EXTRA_PKGS adds more (e.g. blender).
 PKGS=$PKGS,bubblewrap,libreoffice-writer,libreoffice-gtk3,python3-uno${EXTRA_PKGS:+,$EXTRA_PKGS}
 PKGS=$PKGS,libgl1-mesa-dri,libegl-mesa0,curl,ca-certificates,login,passwd,less,initramfs-tools
 KEYRINGS=--keyring=/usr/share/keyrings/debian-archive-keyring.gpg
+# Each compiled locale costs a few MB; LOCALES overrides the list.
+LOCALES=${LOCALES:-"en_US.UTF-8 en_GB.UTF-8 en_IN.UTF-8 hi_IN.UTF-8 bn_IN.UTF-8 de_DE.UTF-8 fr_FR.UTF-8 es_ES.UTF-8 pt_BR.UTF-8 ru_RU.UTF-8 zh_CN.UTF-8 ja_JP.UTF-8 ar_EG.UTF-8"}
 case $ARCH in
 amd64)
 	IMG=$O/cua-agentos-amd64.img
@@ -71,6 +73,10 @@ echo "$SOURCES" | mmdebstrap --mode=unshare --arch="$ARCH" --quiet $KEYRINGS --i
 			agentos-bootlog.timer agentos-debug.service NetworkManager.service systemd-timesyncd.service gdm.service agentos-people.path agentos-people.service
 		systemctl -q set-default graphical.target
 		dconf update
+		# Languages offered by gnome-initial-setup (it lists only generated locales); compiled here, not on the device.
+		printf \"%s UTF-8\\n\" $LOCALES >/etc/locale.gen && locale-gen >/dev/null
+		echo LANG=en_US.UTF-8 >/etc/default/locale
+		if [ $ARCH = arm64 ]; then systemctl -q enable agentos-hailo-setup.service; fi
 		echo agentos >/etc/hostname
 		printf \"127.0.0.1 localhost\\n127.0.1.1 agentos\\n::1 localhost ip6-localhost ip6-loopback\\n\" >/etc/hosts
 		printf \"$ROOT_DEV / ext4 errors=remount-ro 0 1\\n$BOOT_DEV /boot/firmware vfat umask=0077 0 2\\n\" >/etc/fstab

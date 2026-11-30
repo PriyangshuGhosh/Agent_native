@@ -1,0 +1,26 @@
+[Unit]
+Description=Set up the AI HAT+ 2 local model (once per kernel, only when the HAT is present)
+ConditionArchitecture=arm64
+# The driver is built for the running kernel (no DKMS), so a new kernel reruns this.
+ConditionPathExists=!/var/lib/agentos/hailo-%v
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# No HAT: skipped quietly instead of failing.
+ExecCondition=/bin/sh -c 'grep -qs 0x1e60 /sys/bus/pci/devices/*/vendor'
+ExecStart=/usr/libexec/agentos/setup-hailo
+ExecStartPost=/usr/bin/touch /var/lib/agentos/hailo-%v
+StateDirectory=agentos
+# First boot has no network until the person picks Wi-Fi, and apt may be busy: retry.
+Restart=on-failure
+RestartSec=120
+TimeoutStartSec=infinity
+# The download and driver build must never slow the desktop (goal 8).
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target
