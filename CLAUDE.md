@@ -187,7 +187,7 @@ budgets do not apply. amd64 is tested only in a throwaway KVM guest (`-snapshot`
 ## Future direction (2026-11-18, the user's standing direction)
 Source: `vision /future_direction.txt` (the folder name ends in a space). It **extends** everything above and replaces nothing:
 agentd, the broker, app integrations, sandboxing, verification, transactions, recovery and the gates all stay.
-The nine goals: (1) a full conventional desktop that works without the AI; (2) a unified system knowledge layer
+The goals (nine, plus 10–12 below): (1) a full conventional desktop that works without the AI; (2) a unified system knowledge layer
 (apps/files/processes/services/devices/settings as typed objects with relations, updated by events, not polling); (3) persistent
 operational knowledge, tied to app versions and revalidated on change, where success never grants permission; (4) an agent-aware
 terminal that is still a normal shell, plus a structured exec interface (args, outputs, risk, op ids, preview, undo);
@@ -201,3 +201,16 @@ A/B root partitions (read-only root, RAUC; systemd-boot on amd64, `tryboot` on P
 Roadmap P1–P9: `PROJECT_STATE.md` "Production roadmap".
 How to apply: choose and shape new work by these goals, and build on what exists (`world.json` → knowledge layer, capability
 manifests + `learn` → operational knowledge, ops journal → structured exec/history, M7 → local model tier).
+**Goals 10–11 (2026-11-30, the user's):** from `docs/dev_p2/cua_agentos_upgrade_blueprint_headless_uinput_fine_tuned_operator_jarvis_mesh.md`,
+merged into the vision file. (10) universal operation of any unmodified GUI app in a private headless session (caps stay the fast
+path; accessibility tree first, screenshots as fallback; approval before risky final clicks; proven no input leak to the desktop);
+(11) a distributed agent mesh (encrypted mutually-authenticated peers, capability tokens checked by the remote broker, no remote
+shell, cross-node rollback). Goal 6 now names fine-tuned Tier 0 router + Tier 1 GUI grounder under a frontier Tier 2 planner,
+and goal 7 logs GUI trajectories as training data. **Later the same day (the user's):** the aim is now an autonomous "Jarvis" substrate, not an AI wrapper on Linux.
+Goal 10 is **GUI first** (kernel uinput + compositor-level control of any app); frequent, verified GUI workflows are later turned
+into app-specific bridges and used as fast paths (existing `agentd/caps/` kept that way). New (12) always-on goal-driven loop, **fully
+autonomous** inside the broker's compiled-in policy, behind txn.rs, event-driven, observable and stoppable. Fine-tuning on free cloud
+GPUs. Order: quick Pi fixes → G09 universal GUI → autonomy loop → fine-tuning → P4 A/B + P9 hardening → mesh → rest of P1–P9.
+Autonomy has two states: owner verified by private biometrics (privileged functions allowed) vs not verified (privileged refused);
+biometrics are matched outside agentd, which only gets a yes/no. Screenshots may go to the configured model. Mesh = any connected
+device (laptops, phones, routers, speakers, headphones; wired or wireless), non-agentd devices reached through a node that controls them. The blueprint's Gate 09–12 plan and its corrections: `PROJECT_STATE.md`.

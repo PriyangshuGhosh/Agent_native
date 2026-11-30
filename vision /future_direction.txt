@@ -1,5 +1,6 @@
 Agent_native — Additional Architectural Goals
 These goals extend the existing Agent_native vision. They do not replace or remove existing functionality, including the agent daemon, application integrations, sandboxing, verification, transaction management and recovery.
+(2026-11-30) One change, by the user's choice: hand-written app-specific bridges (agentd/caps/) stop being the starting point. Universal computer use (goal 10) comes first for every application, and bridges are later derived from it; see goal 10.
 1. Human-Compatible Desktop Experience
 - Provide a complete, familiar desktop experience comparable to modern operating systems.
 - Support a desktop, application launcher, dock/taskbar, universal search, widgets and notifications.
@@ -54,6 +55,11 @@ These goals extend the existing Agent_native vision. They do not replace or remo
 - Support optional external intelligence for tasks requiring advanced reasoning or current external information.
 - Maintain consistent permission and verification policies across all intelligence tiers.
 - Make model selection dependent on task complexity, uncertainty, risk and available resources.
+- (2026-11-30) Train the fast tiers for this OS instead of relying on general models:
+  - Tier 0, router and intent parser: (intent, installed capabilities, system state) -> JSON (capability, args, risk), or escalate.
+  - Tier 1, GUI grounder: (screenshot, accessibility summary, target) -> JSON (action, x, y, text).
+  - Tier 2, strategic planner: a frontier model, not fine-tuned; handles ambiguous multi-app goals and recovery.
+- (2026-11-30) Every successful Tier 2 recovery is logged as a training sample, so the fast tiers learn what the planner had to solve.
 7. Operational Learning and Reusability
 - Convert successfully discovered and validated workflows into reusable operational knowledge.
 - Reduce repeated discovery, planning and reasoning for previously solved tasks.
@@ -61,6 +67,7 @@ These goals extend the existing Agent_native vision. They do not replace or remo
 - Distinguish reusable operational knowledge from conversational memory.
 - Support capability updates, versioning, invalidation and revalidation.
 - Prevent unverified AI-generated workflows from becoming trusted system capabilities.
+- (2026-11-30) Record GUI trajectories (screen, accessibility tree, action, outcome) as structured data for training the fast tiers.
 8. Resource-Efficient Agent Infrastructure
 - Minimize background agent resource consumption.
 - Avoid continuous large-model inference for routine system operations.
@@ -75,9 +82,40 @@ These goals extend the existing Agent_native vision. They do not replace or remo
 - Preserve human control over permissions, sensitive operations and irreversible changes.
 - Ensure that users can inspect, interrupt and review agent operations.
 - Make the agent an additional operating-system interaction mechanism rather than a replacement for conventional interfaces.
+10. Universal Application Operation (added 2026-11-30)
+- Operate any unmodified Linux GUI application, not only those with a dedicated integration.
+- GUI first: agentd launches, perceives and operates any application natively at the kernel evdev (uinput) and compositor level, with no hand-written per-app bridge needed.
+- Later, workflows that GUI control performs often and verifiably are turned into app-specific bridges (fast, exact paths) and used wherever they apply (goal 7); the existing agentd/caps/ bridges are kept and used the same way.
+- Run background GUI work in a private, isolated headless session per task, so the agent never takes over the person's cursor or keyboard.
+- Read the interface from the accessibility tree first; use screen capture only for canvases and inaccessible applications.
+- Use absolute pointer coordinates bounded to the output, so clicks land exactly where planned.
+- Take a recoverable snapshot before multi-step GUI workflows, and require approval before high-risk final actions (overwrite, privilege prompt, network submission).
+- Prove isolation: no input from an agent session may reach the person's desktop (each agent uinput device is confined to its own session, e.g. its own seat).
+11. Distributed Agent Mesh ("Jarvis") (added 2026-11-30)
+- Let several machines running the agent discover each other and share work (sensor nodes, GPU workstations, storage, cloud workers).
+- Connect nodes only over an encrypted, mutually authenticated private network.
+- Each node advertises its hardware, installed capabilities, load and trust level; work is placed where its requirements are met.
+- Keep tool and hardware access local to each node; remote nodes never get a shell, only signed, short-lived, scope-limited capability tokens checked by the target node's broker.
+- A failure on one node rolls back the changes the same task committed on other nodes.
+- Discover and command compute, storage and sensory nodes across the network as one unified machine working toward a goal.
+- Scope (the user's, 2026-11-30): anything that connects to the machine, wired or wireless (laptops, phones, routers, speakers, headphones and more), used for whatever the goal needs at that moment, not only compute. Devices that cannot run agentd are reached through a node that controls them (for example Bluetooth audio, a router's management interface).
+12. Proactive, Goal-Driven Autonomy (added 2026-11-30)
+- Shift from passive prompt-response to an always-on cognitive loop that perceives system state, decomposes open-ended goals and executes multi-step workflows.
+- Every autonomous action runs behind transactional rollback (txn.rs) and privilege isolation (agentd-broker), with the same verification as a requested task.
+- Fully autonomous (the user's choice, 2026-11-30): it acts without asking, but only inside the broker's compiled-in policy; anything outside that policy is refused, autonomous or not.
+- Two states (the user's, 2026-11-30): (a) owner verified: the person is recognised by private biometrics, and privileged functions may run; (b) owner not verified: autonomous work continues, but privileged functions are refused. The biometric data and matching stay outside the agent: the agent never sees them, it only receives verified or not verified from the gate (the broker/approval side).
+- Screenshots of the person's screen may be sent to the configured model (Gemini or whichever model it points to) when the loop needs them.
+- Triggers include events (voice, journal anomalies, webhooks, hardware telemetry).
+- The loop is event-driven and cheap when idle (goal 8), and the person can see, pause and stop it at any time (goal 9).
 
 Overall architectural objective
 
 Agent_native should provide the familiarity and usability of a conventional desktop operating system while introducing an underlying intelligence infrastructure that makes system state, application capabilities, operational knowledge and execution interfaces natively understandable to AI agents.
 
+(2026-11-30) Beyond an AI wrapper on top of Linux: the operating system itself becomes a general-purpose, autonomous "Jarvis" substrate, with universal computer use (goal 10), native fine-tuned OS intelligence as a system primitive (goal 6), proactive goal-driven autonomy (goal 12) and network-wide resource orchestration (goal 11).
+Order (the user's): quick Pi fixes, universal GUI control, the autonomy loop, fine-tuning (on free cloud GPUs), A/B updates and hardening, then the mesh; the rest of the production roadmap after.
+
 The operating system should progressively reduce the amount of reasoning, discovery and computational resources required to perform recurring tasks, without compromising compatibility, security, reliability or human control.
+
+Source of goals 10, 11 and the Tier 0/1/2 items (2026-11-30): docs/dev_p2/cua_agentos_upgrade_blueprint_headless_uinput_fine_tuned_operator_jarvis_mesh.md
+

@@ -95,6 +95,32 @@ Order (each item is done only when its check passes in the VM, then on the Pi):
       gnome-initial-setup system user (uid 104).
 - **Next session: read `docs/next-2026-11-23.md`** (Pi 5 complaints: slow, camera, no local model, agent does not ask+install; small fixes).
 - Outside critique (2026-11-21), triaged against this roadmap: `docs/critique-2026-11-21.md`.
+- **Blueprint gates 09–12 (2026-11-30, goals 10–12 + tiered models). Order (the user's): quick Pi fixes → G09 → autonomy loop → G10/G11 fine-tuning on free cloud GPUs → P4 + P9 → G12 mesh → rest of P-list:**
+  G09 headless GUI session + isolated input driver + AT-SPI dump/screenshot · G10 cap fast path → GUI fallback, approvals +
+  txn snapshots on GUI commits, trajectory logger · G11 dataset pipeline + Tier 0/1/2 inference adapter · G12 two-node mesh
+  with cross-node rollback. Corrections to the blueprint, checked against the code on 2026-11-30:
+  1. `route.rs` is model routing (fixed → local → Gemini); choosing a capability happens in `apps.rs`/`main.rs`. Put the
+     cap → GUI fallback there, not in `route.rs`.
+  2. Capabilities are **not signed** today (validated manifests, approval for generated ones). Signing belongs in P9.
+  3. (The user chose kernel uinput, 2026-11-30; the open problem is confinement.) A uinput device is system-wide: GNOME's mutter (libinput) on the person's seat will pick it up, and libinput has no
+     `phys` filter. In a private wlroots session, drive input through the Wayland virtual-pointer/virtual-keyboard protocols
+     (no kernel device at all, so no leak is possible). For the person's live GNOME session, the sanctioned route is mutter's
+     RemoteDesktop D-Bus API / the RemoteDesktop portal; uinput only with a udev `LIBINPUT_IGNORE_DEVICE` rule and a check.
+  4. Fine-tuned models on the AI HAT+ 2: Hailo-10H runs models compiled for it; deploying our own LoRA there is unverified.
+     A <3B vision GUI grounder on the Pi 5 is also unverified. Measure before committing to it.
+  3b. Candidate confinement for uinput, to prove in G09: a udev rule gives each agent device `ID_SEAT=seat-agent-<i>`;
+     libinput assigned to seat0 (mutter) ignores it, and the private compositor's libinput is assigned that seat. Unverified:
+     wlroots with `LIBSEAT_BACKEND=noop` may claim seat0 (the person's real keyboard). G09 must assert both directions.
+  3c. GUI first, bridges later (the user's choice): GUI results must pass the same checks the bridges do (read the saved file
+     back, CAS commit, undo). A GUI workflow becomes a bridge only after repeated verified runs (goal 7).
+  3d. Goal 12 (always-on loop, fully autonomous inside broker policy) needs a gate too: idle CPU/RAM budget on the Pi 5,
+     Stop/SIGUSR1 halting it mid-goal, every autonomous change in txn + audit, and an out-of-policy action refused.
+  3e. Biometric owner gate (the user's, 2026-11-30): candidate is fprintd via PAM/polkit on the approval side, so the template
+     and matching never reach agentd (it gets verified / not verified). Needs a fingerprint reader (unknown on the laptop / Pi).
+     Face unlock without an IR camera is spoofable by a photo; do not count it as a gate. Unverified.
+  5. The mesh (G12) is the largest new attack surface; do it after P9 hardening. Scope: any connected device; non-agentd
+     devices (speakers, headphones, routers) are resources of a node, controlled through PipeWire/BlueZ/router APIs.
+  6. Gates 01–08 test the Alpine image; 09+ would test the Debian system (reuse `tests/test-debian-vm.sh` harness).
 - Ongoing: chunk 6 health monitor (feeds P4's automatic fallback), Pi power pull, M5 AT-SPI GUI fallback, more packs.
 
 ## Progress

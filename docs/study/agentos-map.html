@@ -1,0 +1,565 @@
+<title>AgentOS Mind Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; sticky section nav; the boot timeline is a stepper with a fixed five-box "state" panel. */
+:root {
+  --bg: #f4f5f8; --surface: #ffffff; --ink: #1b2230; --muted: #5a6478; --line: #dce0e8;
+  --accent: #2d56c9; --accent-soft: #e6ecfb; --new: #a5670f; --new-soft: #fbf0de; --code-bg: #eef0f5;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11141a; --surface: #191e26; --ink: #e5e8ee; --muted: #98a1b1; --line: #2a313c;
+  --accent: #86a2ff; --accent-soft: #1f2840; --new: #e3ab52; --new-soft: #2d2416; --code-bg: #1f252f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11141a; --surface: #191e26; --ink: #e5e8ee; --muted: #98a1b1; --line: #2a313c;
+  --accent: #86a2ff; --accent-soft: #1f2840; --new: #e3ab52; --new-soft: #2d2416; --code-bg: #1f252f; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { padding-block: 2.5rem 1.5rem; display: grid; gap: 0.75rem; }
+.eyebrow { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 1.05rem; }
+
+nav.sections { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+nav.sections ul { list-style: none; margin: 0; padding: 0.6rem 0; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+nav.sections a { display: block; padding: 0.3rem 0.7rem; border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 0.9rem; border: 1px solid var(--line); background: var(--surface); }
+nav.sections a:hover { border-color: var(--accent); }
+
+section { display: grid; gap: 1.1rem; padding-block: 1.5rem; scroll-margin-top: 4rem; }
+.sub { color: var(--muted); }
+
+/* the three-question card */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: grid; gap: 0.35rem; }
+.q b { font-size: 1.05rem; }
+.q span { color: var(--muted); font-size: 0.93rem; }
+
+/* disk drawers */
+.disk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 0.75rem; }
+@media (max-width: 720px) { .disk { grid-template-columns: 1fr; } }
+.drawer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.drawer .meta { font: 0.8rem/1.5 var(--mono); color: var(--muted); }
+.bar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); font: 500 0.78rem/34px var(--mono); }
+.bar div { padding: 0 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .p0 { flex: 0 0 auto; background: var(--code-bg); color: var(--muted); }
+.bar .p1 { flex: 0 0 9%; min-width: 7.5rem; background: var(--new-soft); color: var(--new); }
+.bar .p2 { flex: 1; background: var(--accent-soft); color: var(--accent); }
+
+ul.tree { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.86rem; }
+ul.tree ul { list-style: none; margin: 0; padding-left: 1.1rem; border-left: 1px dashed var(--line); margin-left: 0.35rem; }
+ul.tree li { padding: 0.18rem 0; }
+ul.tree .n { font-weight: 500; }
+ul.tree .d { display: block; font-family: var(--sans); font-size: 0.86rem; color: var(--muted); padding-left: 0.1rem; }
+ul.tree .src { display: inline-block; font-family: var(--sans); font-size: 0.75rem; color: var(--new); background: var(--new-soft); border-radius: 4px; padding: 0 0.35rem; margin-left: 0.3rem; }
+ul.tree .ln { color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td:first-child { font-family: var(--mono); font-size: 0.86rem; white-space: nowrap; }
+
+/* the stepper */
+.rail { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.rail button { font: 500 0.82rem/1 var(--sans); padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.rail button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.rail button .k { font-family: var(--mono); opacity: 0.7; margin-right: 0.3rem; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem; display: grid; gap: 1rem; }
+.stage-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: start; }
+.stage-head > div { display: grid; gap: 0.35rem; min-width: 0; flex: 1 1 20rem; }
+.story { font-size: 1.02rem; }
+.nav-btns { display: flex; gap: 0.4rem; }
+.nav-btns button { font: 500 0.88rem/1 var(--sans); padding: 0.55rem 0.85rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.nav-btns button:disabled { opacity: 0.4; cursor: default; }
+.boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 720px) { .boxes { grid-template-columns: 1fr; } }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 0.85rem; display: grid; gap: 0.5rem; align-content: start; min-width: 0; background: var(--bg); }
+.box.wide { grid-column: 1 / -1; }
+.box h4 { margin: 0; font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.box ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.92rem; }
+.box pre { margin: 0; font: 0.84rem/1.55 var(--mono); white-space: pre; overflow-x: auto; }
+.new { color: var(--new); font-weight: 500; }
+.tag-new { font: 600 0.68rem/1 var(--sans); letter-spacing: 0.05em; color: var(--new); background: var(--new-soft); border-radius: 4px; padding: 0.15rem 0.3rem; margin-left: 0.3rem; vertical-align: 1px; }
+.gone { color: var(--muted); text-decoration: line-through; }
+
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; }
+.legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); }
+
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0.6rem; }
+.word { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 0.9rem; display: grid; gap: 0.3rem; align-content: start; }
+.word .w { font: 500 0.95rem/1.3 var(--mono); }
+.word .split { font-size: 0.8rem; color: var(--new); }
+.word .m { font-size: 0.92rem; }
+.word .see { font: 0.78rem/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.filter { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.filter input { font: 0.95rem var(--sans); padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: min(100%, 320px); }
+
+ol.plan { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.7rem; max-width: 72ch; }
+ol.plan li::marker { color: var(--accent); font-weight: 600; }
+.cmds { display: grid; gap: 0.5rem; }
+.cmd { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; align-items: center; }
+@media (max-width: 640px) { .cmd { grid-template-columns: 1fr; gap: 0.25rem; } }
+.cmd code { background: none; padding: 0; font-size: 0.84rem; }
+.cmd span { color: var(--muted); font-size: 0.9rem; }
+.callout { border-left: 3px solid var(--new); background: var(--new-soft); padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; display: grid; gap: 0.4rem; }
+@media (prefers-reduced-motion: no-preference) { .stage { transition: border-color .2s; } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">CUA-AgentOS · Debian 13 image · amd64</div>
+  <h1>AgentOS mind map: which file does what, where it lives, and what the system looks like at each moment</h1>
+  <p class="lede">Every file name, size and path on this page was read from the real image on your laptop, <code>build/debian-img/cua-agentos-amd64.img</code>. Start with “How to learn the words”, then follow the boot step by step.</p>
+</header>
+
+<nav class="sections" aria-label="Sections"><ul>
+  <li><a href="#learn">How to learn the words</a></li>
+  <li><a href="#folders">Linux folders</a></li>
+  <li><a href="#disk">What's on the disk</a></li>
+  <li><a href="#repo">Repo → image</a></li>
+  <li><a href="#timeline">Boot, step by step</a></li>
+  <li><a href="#deps">Dependency tree</a></li>
+  <li><a href="#words">Word decoder</a></li>
+</ul></nav>
+
+<!-- ============ STRATEGY ============ -->
+<section id="learn">
+  <h2>How to learn the words</h2>
+  <p>Jargon gets easy once each word is pinned to something real. Whenever you meet a new word, ask the same three questions:</p>
+  <div class="qs">
+    <div class="q"><b>1. What kind of thing is it?</b><span>A <em>file</em> (it sits on disk), a <em>program</em> (it runs), a <em>setting</em> (text that a program reads), or a <em>place</em> (a folder or a socket)?</span></div>
+    <div class="q"><b>2. Where does it live?</b><span>Its full path, and which drawer it's in: the boot partition or the root partition. Or is it only in memory?</span></div>
+    <div class="q"><b>3. Who writes it, who reads it?</b><span>Which program or script created it, and which program uses it. In our project: which repo file made it.</span></div>
+  </div>
+  <p>Take <code>vmlinuz</code>. (1) It's a file: the Linux kernel program, stored compressed. (2) It lives at <code>/vmlinuz</code> on the boot partition, 12 MB. (3) <code>update-boot</code> copies it there. systemd-boot reads it and loads it into memory. Answer those three and the word stops being jargon.</p>
+
+  <h3>The method, step by step</h3>
+  <ol class="plan">
+    <li><b>Learn the folder map first</b> (next section). It's only about 12 folders, and once you know <code>/etc</code> = settings, <code>/usr</code> = programs and <code>/run</code> = temporary, most paths explain themselves.</li>
+    <li><b>Split names into parts.</b> Most names are glued-together abbreviations: <code>agentd</code> = agent + d (“daemon”, a background program). <code>initrd</code> = initial RAM disk. <code>PARTUUID</code> = PARTition + Universally Unique ID. The <a href="#words">word decoder</a> splits each one.</li>
+    <li><b>Look at the real thing on your own laptop.</b> Your Ubuntu laptop boots almost the same way: it has a kernel, an initrd, systemd and services. Run the commands below and see each word as a real file or a running program.</li>
+    <li><b>Do one stage per sitting.</b> Use the <a href="#timeline">step-by-step boot</a>: read the story, then the five boxes, then run that stage's command. Stop there.</li>
+    <li><b>Explain it back in your own words.</b> After each stage, tell me the stage in your own words and I'll quiz you. If you can explain it without notes, you know it.</li>
+    <li><b>Keep your own glossary.</b> A notebook with four columns: <em>word · plain meaning · where it lives · command to see it</em>. Add a row for every new word.</li>
+  </ol>
+
+  <h3>See it on your laptop (safe, read-only commands)</h3>
+  <div class="cmds">
+    <div class="cmd"><code>lsblk -o NAME,SIZE,FSTYPE,PARTUUID,MOUNTPOINTS</code><span>your disk's drawers, their IDs, and where each is opened</span></div>
+    <div class="cmd"><code>ls -l /boot</code><span>your laptop's own <code>vmlinuz-…</code> and <code>initrd.img-…</code></span></div>
+    <div class="cmd"><code>cat /proc/cmdline</code><span>the “options” line your bootloader gave your kernel today</span></div>
+    <div class="cmd"><code>ls -l /sbin/init</code><span>shows that “init” is really a shortcut to systemd</span></div>
+    <div class="cmd"><code>lsinitramfs /boot/initrd.img | head -30</code><span>what's inside the starter kit</span></div>
+    <div class="cmd"><code>findmnt -t ext4,vfat</code><span>which drawers are opened (mounted) at which folders</span></div>
+    <div class="cmd"><code>pstree -p | head -30</code><span>the family tree of running programs; number 1 is systemd</span></div>
+    <div class="cmd"><code>systemctl list-dependencies graphical.target | head -40</code><span>the dependency tree on your laptop</span></div>
+    <div class="cmd"><code>systemctl cat cron.service</code><span>what a .service file looks like</span></div>
+    <div class="cmd"><code>id</code><span>your user number (uid) and your groups</span></div>
+  </div>
+  <div class="callout">
+    <b>One difference to expect</b>
+    <p>Ubuntu on your laptop uses <b>GRUB</b> as its bootloader, so you'll see <code>/boot/grub</code>. Our AgentOS image uses <b>systemd-boot</b>, which is smaller. Both do the same job: load <code>vmlinuz</code> and <code>initrd.img</code>, then hand over the options line.</p>
+  </div>
+</section>
+
+<!-- ============ FOLDERS ============ -->
+<section id="folders">
+  <h2>Linux folders: the map behind every path</h2>
+  <p class="sub">Every Linux system uses this same layout. A path like <code>/etc/agentd/gemini.env</code> reads as: settings folder → agentd's settings → the Gemini file.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Folder</th><th>Plain meaning</th><th>In AgentOS, for example</th></tr></thead>
+    <tbody>
+      <tr><td>/</td><td>The top of everything (“root folder”). Every path starts here.</td><td>the whole 4.2 GB root partition</td></tr>
+      <tr><td>/boot</td><td>The kernel and starter kit, as installed by apt</td><td><code>vmlinuz-6.12.117+deb13-amd64</code></td></tr>
+      <tr><td>/boot/firmware</td><td>Where the <em>boot partition</em> (small drawer) gets opened</td><td><code>vmlinuz</code>, <code>loader/</code>, <code>gemini.env</code> if you put one there</td></tr>
+      <tr><td>/etc</td><td><b>Settings</b> (text files you can read)</td><td><code>/etc/fstab</code>, <code>/etc/agentd/gemini.env</code>, <code>/etc/passwd</code></td></tr>
+      <tr><td>/usr/bin</td><td><b>Programs</b> people run</td><td><code>/usr/bin/agentd</code> (3.8 MB)</td></tr>
+      <tr><td>/usr/libexec</td><td>Helper programs that other programs run, not people</td><td><code>agentd-broker</code>, <code>agentos/people</code>, <code>agentos/import-key</code></td></tr>
+      <tr><td>/usr/lib/systemd/system</td><td>The supervisor's <b>job descriptions</b> (unit files)</td><td><code>agentd.service</code>, <code>agentd.socket</code></td></tr>
+      <tr><td>/home</td><td>People's own folders</td><td>empty in the image; <code>/home/you</code> appears after first setup</td></tr>
+      <tr><td>/var</td><td>Data that grows: logs, state</td><td><code>/var/log/agentd-broker/audit.jsonl</code></td></tr>
+      <tr><td>/run</td><td><b>Temporary, in memory</b>, wiped at every power-off</td><td><code>/run/agentd.sock</code>, <code>/run/user/1000</code></td></tr>
+      <tr><td>/tmp</td><td>Scratch files</td><td>LibreOffice's control pipe</td></tr>
+      <tr><td>/dev /proc /sys</td><td><b>Not real files.</b> The kernel shows devices and live info as if they were files.</td><td><code>/proc/cmdline</code> = the options line</td></tr>
+      <tr><td>/bin /sbin</td><td>Old names kept as shortcuts (symlinks)</td><td><code>/bin → usr/bin</code>, <code>/sbin → usr/sbin</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ DISK ============ -->
+<section id="disk">
+  <h2>What's on the disk</h2>
+  <p>The image is one 4.44 GB file. Inside, it's split into two partitions (drawers). Each drawer has its own ID number, which is how the bootloader and the kernel find it.</p>
+  <div class="bar" role="img" aria-label="Disk layout: 1 MB partition table, 256 MB boot partition, 4.2 GB root partition">
+    <div class="p0">table</div><div class="p1">boot · 256 MB</div><div class="p2">root · 4.2 GB</div>
+  </div>
+  <div class="disk">
+    <div class="drawer">
+      <h3>Drawer 1: boot partition</h3>
+      <div class="meta">format FAT32 (“vfat”) · label AGENTOS<br>PARTUUID c12a7328-…-41474f530001<br>type “EFI System” (the firmware looks for this)<br>opened later at /boot/firmware</div>
+      <p class="sub" style="font-size:.9rem">FAT is a simple format that the firmware itself can read. That's why the startup files are here.</p>
+      <ul class="tree">
+        <li><span class="n">EFI/BOOT/BOOTX64.EFI</span> <span class="ln">124 KB</span>
+          <span class="d">systemd-boot, the bootloader program. The firmware runs this file.</span><span class="src">build-debian-img.sh:88</span></li>
+        <li><span class="n">loader/loader.conf</span> <span class="ln">31 B</span>
+          <span class="d">“default agentos.conf, timeout 0”: pick our entry and show no menu.</span><span class="src">:89</span></li>
+        <li><span class="n">loader/entries/agentos.conf</span> <span class="ln">148 B</span>
+          <span class="d">the recipe card: which kernel, which starter kit, which options.</span><span class="src">:90–91</span></li>
+        <li><span class="n">vmlinuz</span> <span class="ln">12 MB</span>
+          <span class="d">the kernel (Linux itself), compressed.</span><span class="src">update-boot</span></li>
+        <li><span class="n">initrd.img</span> <span class="ln">37 MB · 1308 files</span>
+          <span class="d">the starter kit: a tiny system that runs in memory, with the drivers needed to open drawer 2.</span><span class="src">update-boot</span></li>
+        <li><span class="n">gemini.env</span> <span class="ln">only if you copy it</span>
+          <span class="d">your key. At first boot it's moved into drawer 2 and deleted from here.</span><span class="src">import-key</span></li>
+      </ul>
+    </div>
+    <div class="drawer">
+      <h3>Drawer 2: root partition (the whole system)</h3>
+      <div class="meta">format ext4 (Linux's normal format) · label agentos-root<br>PARTUUID 6e8c9b2a-1d7f-4c3e-9a51-0b2f7d4e8c11 ← this is the “6e8c…” from the recipe card<br>opened at / (the top of everything)</div>
+      <ul class="tree">
+        <li><span class="n">/sbin/init</span> <span class="ln">→ /usr/lib/systemd/systemd</span>
+          <span class="d">the first program the kernel starts. It's a shortcut to systemd, the supervisor.</span></li>
+        <li><span class="n">/boot/</span>
+          <span class="d">apt's original copies; update-boot copies them to drawer 1.</span>
+          <ul>
+            <li>vmlinuz-6.12.117+deb13-amd64 <span class="ln">12 MB</span></li>
+            <li>initrd.img-6.12.117+deb13-amd64 <span class="ln">37 MB</span></li>
+            <li>firmware/ <span class="d">empty folder: drawer 1 gets opened here</span></li>
+          </ul></li>
+        <li><span class="n">/etc/</span> <span class="d">settings</span>
+          <ul>
+            <li><span class="n">fstab</span> <span class="d">“open drawer 6e8c… at /, and drawer c12a… at /boot/firmware”</span><span class="src">build-debian-img.sh:76</span></li>
+            <li><span class="n">systemd/system/default.target</span> <span class="ln">→ graphical.target</span> <span class="d">the goal of booting: a desktop</span><span class="src">:72</span></li>
+            <li><span class="n">systemd/system/sockets.target.wants/</span> <span class="d">shortcuts that mean “switched on”:</span>
+              <ul><li>agentd.socket, agentd-broker.socket, agentd-approve.socket</li></ul><span class="src">:70–71</span></li>
+            <li><span class="n">systemd/system/multi-user.target.wants/</span>
+              <ul><li>agentd.service, agentos-key-import.service, agentos-people.service, NetworkManager.service, …</li></ul></li>
+            <li><span class="n">agentd/gemini.env</span> <span class="d">your key, readable only by root (empty folder in the image)</span><span class="src">import-key</span></li>
+            <li><span class="n">passwd · shadow · group</span> <span class="d">accounts · password hashes · groups (agentd-users)</span></li>
+            <li><span class="n">dconf/db/local.d/00-agentos</span> <span class="d">puts “Agent” first in the dock</span><span class="src">rootfs/debian</span></li>
+          </ul></li>
+        <li><span class="n">/usr/bin/agentd</span> <span class="ln">3.8 MB</span>
+          <span class="d">ONE program with several modes: <code>serve</code> (the daemon), <code>console</code> (your chat window), <code>apprunner</code> (your assistant), <code>ask</code>.</span><span class="src">agentd/src/*.rs</span></li>
+        <li><span class="n">/usr/libexec/agentd-broker</span> <span class="ln">670 KB</span>
+          <span class="d">the locked supply-room clerk.</span><span class="src">agentd/src/bin/agentd-broker.rs</span></li>
+        <li><span class="n">/usr/libexec/agentos/</span> <span class="d">small shell scripts</span>
+          <ul>
+            <li>update-boot <span class="d">copies the kernel and initrd to drawer 1</span></li>
+            <li>import-key <span class="d">moves gemini.env off drawer 1</span></li>
+            <li>people <span class="d">adds new accounts to the agentd-users group</span></li>
+            <li>key-setup · debug-client</li>
+          </ul><span class="src">rootfs/debian/usr/libexec/agentos/</span></li>
+        <li><span class="n">/usr/lib/systemd/system/</span> <span class="d">job descriptions for the supervisor</span>
+          <ul>
+            <li>agentd.service · agentd.socket</li>
+            <li>agentd-broker.service · agentd-broker.socket · agentd-approve.socket · agentd-broker-recover.service</li>
+            <li>agentd-apps@.service · agentd-apps@.socket · agentd-apps-approve@.socket</li>
+            <li>agentos-key-import.service · agentos-people.path/.service · agentos-bootlog.* · agentos-debug.service</li>
+            <li>user-runtime-dir@.service.d/agentd-apps.conf <span class="d">“when someone logs in, also open their app-runner socket”</span></li>
+          </ul><span class="src">agentd/debian/ + rootfs/debian/</span></li>
+        <li><span class="n">/usr/share/applications/agentos-agent.desktop</span>
+          <span class="d">the “Agent” icon. It says: run <code>kgx -- /usr/bin/agentd console</code>.</span></li>
+        <li><span class="n">/home/</span> <span class="d">empty until first setup creates your account</span></li>
+        <li><span class="n">/dev /proc /sys /run /tmp</span> <span class="d">empty in the image; filled by the kernel and systemd while running</span></li>
+      </ul>
+    </div>
+  </div>
+  <details>
+    <summary>Look inside the image yourself (commands I used for this page)</summary>
+    <div class="cmds" style="margin-top:.6rem">
+      <div class="cmd"><code>sfdisk -l build/debian-img/cua-agentos-amd64.img</code><span>the two drawers and their sizes</span></div>
+      <div class="cmd"><code>mdir -/ -i build/debian-img/cua-agentos-amd64.img@@1M ::</code><span>list drawer 1 (FAT starts 1 MB in)</span></div>
+      <div class="cmd"><code>mtype -i build/debian-img/cua-agentos-amd64.img@@1M ::/loader/entries/agentos.conf</code><span>print the recipe card</span></div>
+      <div class="cmd"><code>debugfs -R "ls -l /usr/libexec/agentos" "build/debian-img/cua-agentos-amd64.img?offset=269484032"</code><span>list a folder in drawer 2 (it starts 269,484,032 bytes in)</span></div>
+      <div class="cmd"><code>debugfs -R "cat /etc/fstab" "build/debian-img/cua-agentos-amd64.img?offset=269484032"</code><span>print a file from drawer 2</span></div>
+    </div>
+    <p class="sub" style="margin-top:.5rem">Put <code>MTOOLS_SKIP_CHECK=1</code> in front of the mdir/mtype commands. All of these only read the image; they change nothing.</p>
+  </details>
+</section>
+
+<!-- ============ REPO -> IMAGE ============ -->
+<section id="repo">
+  <h2>Repo → image: where each file comes from</h2>
+  <p class="sub">The repo on your laptop is the recipe. <code>scripts/build-debian-img.sh</code> is the cook. The image is the meal.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>In the repo</th><th>Becomes in the image</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>scripts/build-debian-img.sh</td><td>the whole image</td><td>downloads Debian packages (line 29–37), lays our files over them, writes the two drawers</td></tr>
+      <tr><td>agentd/src/main.rs, route.rs, apps.rs, txn.rs</td><td>/usr/bin/agentd</td><td>compiled by <code>scripts/build-deb.sh</code> into a .deb package, installed at line 67</td></tr>
+      <tr><td>agentd/src/bin/agentd-broker.rs</td><td>/usr/libexec/agentd-broker</td><td>same .deb</td></tr>
+      <tr><td>agentd/debian/*.service, *.socket</td><td>/usr/lib/systemd/system/</td><td>same .deb</td></tr>
+      <tr><td>agentd/debian/postinst</td><td>runs once at install</td><td>creates groups agentd-users, agentd-broker, agentd-apps</td></tr>
+      <tr><td>rootfs/debian/…</td><td>the same paths under /</td><td>copied over the system as-is (line 63–65), e.g. <code>rootfs/debian/usr/libexec/agentos/people</code> → <code>/usr/libexec/agentos/people</code></td></tr>
+      <tr><td>(not in the repo)</td><td>vmlinuz, initrd, systemd, gdm, GNOME…</td><td>Debian packages: written by other people, used as-is</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section id="timeline">
+  <h2>Boot, step by step: what the system looks like at each moment</h2>
+  <p class="sub">Click a step, or use ← → on your keyboard. <span class="new">Amber</span> marks what's new in this step.</p>
+  <div class="rail" id="rail" role="group" aria-label="Boot stages"></div>
+  <article class="stage" id="stage" aria-live="polite"></article>
+</section>
+
+<!-- ============ DEPENDENCY TREE ============ -->
+<section id="deps">
+  <h2>Dependency tree: who needs whom</h2>
+  <p>systemd reads the job descriptions and builds this tree. It starts a box only after the things it depends on are in place. Each arrow points from the thing that wants to the thing it wants.</p>
+  <div class="legend"><span>──▶ needs / pulls in</span><span>- - ▶ starts before, or wants (softer)</span><span>“on first call” = it doesn't run until someone calls its socket</span></div>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  G["graphical.target (goal: desktop ready)"] --> MU["multi-user.target (all background services)"]
+  G --> GDM["gdm (login screen)"]
+  MU --> NM["NetworkManager (Wi-Fi, internet)"]
+  MU --> KI["agentos-key-import (moves gemini.env)"]
+  MU --> AD["agentd.service (agentd serve)"]
+  MU --> PE["agentos-people (adds you to agentd-users)"]
+  SO["sockets.target"] --> AS["agentd.socket = /run/agentd.sock"]
+  SO --> BS["agentd-broker.socket"]
+  SO --> APS["agentd-approve.socket"]
+  RC["agentd-broker-recover (finish or undo half-done changes)"] -.-> AS
+  KI -.-> AD
+  AD --> AS
+  AD -.-> BS
+  BS -- "on first call" --> BR["agentd-broker.service (root, no network)"]
+  APS --> BR
+  GDM -- "you log in" --> UR["user-runtime-dir@1000 (/run/user/1000)"]
+  UR -.-> RS["agentd-apps@1000.socket"]
+  RS -- "on first call" --> RN["agentd-apps@1000 (agentd apprunner, as you)"]
+</pre>
+  </div>
+  <h3>Who talks to whom when you type a request</h3>
+  <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  participant You
+  participant Console as agentd console (your window)
+  participant Daemon as agentd serve
+  participant Gemini as Gemini (internet)
+  participant Runner as agentd apprunner (as you)
+  You->>Console: make a folder called notes
+  Console->>Daemon: one line into /run/agentd.sock
+  Daemon->>Runner: what files and apps does this person have?
+  Runner-->>Daemon: context text
+  Daemon->>Gemini: curl: prompt + context + request
+  Gemini-->>Daemon: JSON plan (step 1: shell mkdir notes)
+  Daemon->>Daemon: check the plan against the allow-list
+  Daemon->>Runner: run "mkdir notes" via /run/agentd-apps/1000.sock
+  Runner-->>Daemon: exit 0
+  Daemon-->>Console: JSON lines: TASK_START, STEP_VERIFIED, TASK_COMPLETE
+  Console-->>You: Done: 1 step(s) verified.
+</pre>
+  </div>
+</section>
+
+<!-- ============ WORDS ============ -->
+<section id="words">
+  <h2>Word decoder</h2>
+  <div class="filter"><label for="wq">Find a word</label><input id="wq" type="search" placeholder="e.g. socket, PARTUUID, @"></div>
+  <div class="words" id="wordlist"></div>
+</section>
+</div>
+
+<script>
+const STAGES = [
+ { k:"0", name:"Power off",
+   story:"Nothing is running. The disk just sits there with its two drawers full of files.",
+   running:"(nothing)",
+   sees:["Disk: drawer 1 (boot, FAT) and drawer 2 (root, ext4), both closed","Memory (RAM): empty"],
+   reads:["(nothing yet)"],
+   made:["scripts/build-debian-img.sh made the whole disk image"],
+   next:"You press the power button." },
+ { k:"1", name:"Firmware",
+   story:"The night guard wakes up. Firmware is a program stored in a chip on the motherboard (in our test VM it's called OVMF). It checks the hardware, reads the partition table at the start of the disk, finds the drawer marked “EFI System”, and runs one fixed file from it.",
+   running:"firmware (UEFI)  ← in the motherboard chip, not on the disk",
+   runningNew:[0],
+   sees:["Partition table (GPT): the list of drawers at the start of the disk","Drawer 1 only. Firmware can read FAT but not ext4, so drawer 2 is invisible to it."],
+   reads:["the partition table","<code>/EFI/BOOT/BOOTX64.EFI</code>, the fixed fallback path every UEFI firmware tries"],
+   made:["<code>scripts/build-debian-img.sh:119–124</code>: the partition table, with drawer 1 typed as EFI System","<code>:88</code>: copies systemd-boot into <code>EFI/BOOT/BOOTX64.EFI</code>"],
+   next:"BOOTX64.EFI is loaded into memory and started.",
+   cmd:"ls /sys/firmware/efi && echo 'this laptop booted with UEFI'" },
+ { k:"2", name:"Bootloader",
+   story:"The receptionist (systemd-boot) reads its two small text files, loads the kernel file and the starter kit file into memory, and hands the kernel the options line. Then its job is over.",
+   running:"systemd-boot (BOOTX64.EFI)",
+   runningNew:[0],
+   sees:["Drawer 1 (FAT)","Memory now holds: vmlinuz + initrd.img (49 MB)"],
+   reads:["<code>loader/loader.conf</code>: “default agentos.conf · timeout 0”","<code>loader/entries/agentos.conf</code>: the recipe card","<code>vmlinuz</code> (12 MB) and <code>initrd.img</code> (37 MB)"],
+   made:["<code>build-debian-img.sh:89–91</code> writes both .conf files","<code>rootfs/debian/usr/libexec/agentos/update-boot</code> copied vmlinuz and initrd.img there (line 20–21)"],
+   next:"Control jumps into the kernel, carrying the text “root=PARTUUID=6e8c… rw console=ttyS0,115200 console=tty1”.",
+   cmd:"cat /proc/cmdline" },
+ { k:"3", name:"Kernel + starter kit",
+   story:"The manager (kernel) starts. It unpacks initrd.img into memory as a tiny temporary system and runs its /init script. That script loads the disk driver and the ext4 driver, waits for the drawer whose ID is 6e8c…, opens it at /, then swaps over to it and starts /sbin/init.",
+   running:"kernel\n└─ /init  (script from the starter kit, temporarily process number 1)",
+   runningNew:[0,1],
+   sees:["Memory: the starter kit unpacked (1308 files: /init, scripts/local, ahci.ko, nvme.ko, virtio_blk.ko, ext4.ko …)","Then drawer 2 opened at / (read-write, because of “rw”)"],
+   reads:["the options line: root=PARTUUID=6e8c… tells /init which drawer is the real system","inside initrd: <code>/init</code>, <code>scripts/local</code>, driver files ending in <code>.ko</code>"],
+   made:["Debian's code, not ours: the kernel comes from package <code>linux-image-amd64</code> (build-debian-img.sh:37), the starter kit from <code>initramfs-tools</code> (:32)"],
+   next:"/init swaps to the real root (switch_root) and runs /sbin/init, which is a shortcut to /usr/lib/systemd/systemd.",
+   cmd:"lsinitramfs /boot/initrd.img | grep -E '^init$|ext4'" },
+ { k:"4", name:"Supervisor starts",
+   story:"systemd is now process number 1, the parent of everything. It reads its goal (graphical.target), opens drawer 1 at /boot/firmware as /etc/fstab says, and creates the agent's sockets. These are the phone lines. systemd holds them open even though agentd isn't running yet.",
+   running:"systemd  (PID 1)\n├─ systemd-journald   (collects all logs)\n└─ systemd-udevd      (sets up devices)",
+   runningNew:[0,1,2],
+   sees:["/ = drawer 2 · /boot/firmware = drawer 1","Fake folders appear: /proc /sys /dev /run","<span class='new'>New phone lines:</span> /run/agentd.sock (group agentd-users) · /run/agentd-broker.sock · /run/agentd-approve.sock"],
+   reads:["<code>/etc/systemd/system/default.target</code> → graphical.target","<code>/etc/fstab</code>","<code>/etc/systemd/system/*.wants/</code> (what's switched on)","<code>/usr/lib/systemd/system/agentd.socket</code> and the other .socket files"],
+   made:["<code>build-debian-img.sh:70–72</code> switched these on, <code>:76</code> wrote fstab","<code>agentd/debian/agentd.socket</code>, <code>agentd-broker.socket</code>, <code>agentd-approve.socket</code>"],
+   next:"systemd starts the services that the goal needs, in dependency order.",
+   cmd:"pstree -p | head -5   # then: systemctl list-sockets" },
+ { k:"5", name:"Services up",
+   story:"The departments open. A cleanup job finishes or undoes any half-done broker change. The key job moves gemini.env off drawer 1. Then agentd starts as a temporary user (not root), loads your key, picks up the phone line systemd was holding (it arrives as “fd 3”), writes AGENTD_READY to the log, and waits. The login screen appears.",
+   running:"systemd (1)\n├─ journald\n├─ NetworkManager            (Wi-Fi / internet)\n├─ systemd-timesyncd         (clock from the internet)\n├─ agentd serve              (temporary user, waiting on /run/agentd.sock)\n└─ gdm                       (login screen)\n   finished and gone: agentd-broker-recover, agentos-key-import\n   not running yet:   agentd-broker (starts on first call)",
+   runningNew:[2,3,4,5],
+   sees:["/etc/agentd/gemini.env now holds the key (readable only by root; systemd hands it to agentd)","/run/agentd/ = agentd's own scratch folder"],
+   reads:["<code>/usr/lib/systemd/system/agentd.service</code>: how to run it, which user, which limits","<code>/etc/agentd/gemini.env</code> (through EnvironmentFile=)"],
+   made:["<code>agentd/debian/agentd.service</code>","<code>rootfs/debian/usr/libexec/agentos/import-key</code>","<code>agentd/src/main.rs:1069</code> <code>serve()</code>: checks LISTEN_FDS, then <code>emit(\"AGENTD_READY\")</code> (<code>main.rs:48</code> writes the JSON line)"],
+   next:"You type your password.",
+   cmd:"systemctl list-dependencies graphical.target | head -30" },
+ { k:"6", name:"You log in",
+   story:"gdm hands your password to PAM, which checks it against the stored hash. If it matches, systemd-logind gives you a session and a private temp folder /run/user/1000. Our small add-on file says “when someone logs in, also open their app-runner phone line”. Then GNOME starts, with Agent first in the dock. (On the very first boot, gnome-initial-setup first creates your account, and the people script adds you to the agentd-users group.)",
+   running:"systemd (1)\n├─ … everything from step 5 …\n├─ systemd-logind\n└─ your session (uid 1000)\n   └─ gnome-shell   (the desktop)",
+   runningNew:[2,3,4],
+   sees:["/run/user/1000 (your private temp folder)","<span class='new'>New phone line:</span> /run/agentd-apps/1000.sock (the runner itself isn't running yet)","/home/you"],
+   reads:["<code>/etc/shadow</code> (password hash), <code>/etc/passwd</code>, <code>/etc/group</code>","<code>user-runtime-dir@.service.d/agentd-apps.conf</code>","<code>/etc/dconf/db/local.d/00-agentos</code> (dock order)"],
+   made:["<code>agentd/debian/user-runtime-dir@agentd-apps.conf</code>","<code>rootfs/debian/usr/libexec/agentos/people</code> + <code>agentos-people.path</code>","<code>rootfs/debian/etc/dconf/db/local.d/00-agentos</code>","password checking itself: Debian (gdm, PAM)"],
+   next:"You click Agent in the dock.",
+   cmd:"id   # your uid and groups" },
+ { k:"7", name:"Agent window opens",
+   story:"The dock icon runs a terminal (kgx), and inside it the same agentd program in console mode, as you. It prints help and waits at “> ”. When you send a request, it dials /run/agentd.sock. The kernel lets you connect only because you're in the agentd-users group.",
+   running:"your session\n├─ gnome-shell\n└─ kgx                 (terminal window)\n   └─ agentd console    (as you)",
+   runningNew:[2,3],
+   sees:["nothing new on disk"],
+   reads:["<code>/usr/share/applications/agentos-agent.desktop</code>: Exec=kgx -- /usr/bin/agentd console"],
+   made:["<code>rootfs/debian/usr/share/applications/agentos-agent.desktop</code>","<code>agentd/src/main.rs:1379</code> <code>console()</code>, started from <code>main()</code> at <code>main.rs:1415</code>"],
+   next:"You type “make a folder called notes” and press Enter." },
+ { k:"8", name:"Request travels",
+   story:"The console sends your line down the phone line. agentd asks the kernel who's calling (uid 1000), checks whether it's a known request (no), then asks your runner for context. That first call starts the runner. Then it runs curl to send the prompt, the context and your request to Gemini, with the key passed on curl's stdin so it never shows up in the process list. Gemini sends back a plan as JSON.",
+   running:"systemd (1)\n├─ agentd serve\n│  └─ curl                     (only while waiting for Gemini)\n└─ agentd apprunner (uid 1000)  (started by this call, stays running)",
+   runningNew:[2,3],
+   sees:["/run/agentd/request.json (what was sent to Gemini)","the internet, through NetworkManager"],
+   reads:["your request line (at most 4096 bytes)","PLANNER_PROMPT (built into the agentd program)"],
+   made:["<code>main.rs:862</code> peer_uid · <code>route.rs:237</code> fixed() · <code>route.rs</code> Router::plan","<code>main.rs:394</code> apps_context · <code>main.rs:950</code> gemini() · <code>main.rs:995</code> gemini_req (curl)","<code>apps.rs:1285</code> runner()"],
+   next:"agentd checks the plan before running anything." },
+ { k:"9", name:"Step runs and is checked",
+   story:"agentd reads the plan, checks every step against its allow-list, then runs step 1. A shell step goes to your runner, which runs “mkdir notes” in your home folder as you (never as root), logs it, and has a 120-second limit. Exit code 0 means the check passed, so agentd records STEP_VERIFIED. A failed step would trigger a new plan, up to 3 times.",
+   running:"agentd serve\nagentd apprunner (uid 1000)\n└─ /bin/sh -c \"cd /home/you && { mkdir notes }\"   (a few milliseconds)",
+   runningNew:[2],
+   sees:["<span class='new'>New folder:</span> /home/you/notes","/home/you/.agentd/ops.jsonl gets a log line"],
+   reads:["the JSON plan"],
+   made:["<code>main.rs:226</code> parse_response · <code>main.rs:268</code> check_directive · <code>main.rs:507</code> workflow","<code>main.rs:437</code> run_step · <code>main.rs:381</code> shell_call · <code>main.rs:408</code> sock_call","<code>apps.rs:1139</code> shell · <code>main.rs:651</code> run_group (time limit, kills the whole process group)"],
+   next:"agentd reports the result." },
+ { k:"10", name:"Answer on screen",
+   story:"Every event agentd writes goes to two places at once: the system log and your phone line. Your console reads each JSON line and turns it into plain words. Then the call ends and you're back at “> ”.",
+   running:"systemd (1)\n├─ agentd serve          (waiting again)\n├─ agentd apprunner     (stays running)\n└─ your session → kgx → agentd console  (back at “> ”)\n   gone: curl, sh",
+   runningNew:[],
+   sees:["log (journal): TASK_START, STEP_VERIFIED, TASK_COMPLETE, WORKFLOW_COMPLETE"],
+   reads:["JSON lines like {\"ts_ms\":…,\"event\":\"STEP_VERIFIED\",…}"],
+   made:["<code>main.rs:~1052</code> Tee (one copy to the log, one to you)","<code>main.rs:1187</code> describe() turns events into sentences"],
+   next:"You type the next request, and steps 8–10 repeat.",
+   cmd:"journalctl -u agentd -o cat -f   # (on the AgentOS machine)" },
+];
+
+const rail = document.getElementById("rail"), stage = document.getElementById("stage");
+let cur = 0;
+STAGES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "st-" + i;
+  b.innerHTML = `<span class="k">${s.k}</span>${s.name}`;
+  b.addEventListener("click", () => show(i));
+  rail.appendChild(b);
+});
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function show(i) {
+  cur = i; const s = STAGES[i];
+  [...rail.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  const lines = s.running.split("\n").map((l, j) => (s.runningNew || []).includes(j) && l.trim() && l.trim() !== "(nothing)"
+      ? `<span class="new">${esc(l)}</span>` : esc(l)).join("\n");
+  const li = a => a.map(x => `<li>${x}</li>`).join("");
+  stage.innerHTML = `
+    <div class="stage-head">
+      <div><div class="eyebrow">Step ${s.k} of 10</div><h3 style="font-size:1.3rem">${s.name}</h3><p class="story">${s.story}</p></div>
+      <div class="nav-btns"><button type="button" id="prev" ${i===0?"disabled":""}>← Back</button><button type="button" id="next" ${i===STAGES.length-1?"disabled":""}>Next →</button></div>
+    </div>
+    <div class="boxes">
+      <div class="box wide"><h4>Running now (the family tree of programs)</h4><pre>${lines}</pre></div>
+      <div class="box"><h4>What the system can see</h4><ul>${li(s.sees)}</ul></div>
+      <div class="box"><h4>Files read in this step</h4><ul>${li(s.reads)}</ul></div>
+      <div class="box"><h4>Who made it (in our repo)</h4><ul>${li(s.made)}</ul></div>
+      <div class="box"><h4>What happens next</h4><p>${s.next}</p>${s.cmd ? `<h4 style="margin-top:.4rem">Try it on your laptop</h4><pre>${esc(s.cmd)}</pre>` : ""}</div>
+    </div>`;
+  document.getElementById("prev").onclick = () => show(cur - 1);
+  document.getElementById("next").onclick = () => show(cur + 1);
+}
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input")) return;
+  const r = stage.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  if (e.key === "ArrowRight" && cur < STAGES.length - 1) show(cur + 1);
+  if (e.key === "ArrowLeft" && cur > 0) show(cur - 1);
+});
+show(0);
+
+const WORDS = [
+ ["firmware","firm + ware (software fixed into hardware)","The first program that runs. It lives in a chip on the motherboard, not on the disk. UEFI is the modern kind; old PCs used BIOS.","ls /sys/firmware/efi"],
+ ["UEFI / EFI","(Unified) Extensible Firmware Interface","The modern firmware standard. It looks for a FAT partition marked “EFI System” and runs a .EFI program from it.","lsblk -o NAME,PARTTYPENAME"],
+ ["BOOTX64.EFI","BOOT + x64 (64-bit PC) + .EFI (a program the firmware can run)","The fixed path the firmware tries when it has no saved boot entry. Ours is systemd-boot.","drawer 1: /EFI/BOOT/BOOTX64.EFI"],
+ ["bootloader","boot + loader","A small program whose only job is to load the kernel into memory and start it. Ours: systemd-boot. Your laptop: GRUB. Pi 5: built into its EEPROM chip.",""],
+ ["kernel","the core (like a nut's kernel)","Linux itself, the manager. It controls memory, disk, devices and network. Every program has to ask it for anything.","uname -r"],
+ ["vmlinuz","vm (virtual memory) + linu(x) + z (compressed)","The file that holds the kernel. 12 MB in our image.","ls -l /boot/vmlinuz*"],
+ ["initrd / initrd.img","init(ial) + r(am) + d(isk)","The starter kit: a tiny system the kernel unpacks into memory, used only to find and open the real root. Also called initramfs.","lsinitramfs /boot/initrd.img | head"],
+ ["partition","a part of the disk","One drawer of the disk. Ours has two: boot (256 MB) and root (4.2 GB).","lsblk"],
+ ["PARTUUID","PART(ition) + UUID (Universally Unique ID)","The ID number written in the partition table for one drawer. “root=PARTUUID=6e8c…” = “the real system is in the drawer with this ID.”","lsblk -o NAME,PARTUUID"],
+ ["GPT","GUID Partition Table","The list of drawers at the start of the disk. (The Pi image uses the older MBR kind.)","sudo sfdisk -l /dev/sda"],
+ ["FAT / vfat","File Allocation Table","A simple, old disk format that everything (firmware too) can read. Used for drawer 1.",""],
+ ["ext4","EXTended filesystem, version 4","Linux's normal disk format. Used for drawer 2. Firmware can't read it, which is why the kernel needs drivers from the starter kit.","findmnt -t ext4"],
+ ["mount","to attach","To open a drawer and attach it at a folder. “Drawer 1 is mounted at /boot/firmware.”","findmnt"],
+ ["root","two meanings!","(1) “/”, the top folder, or the partition that holds it: “root=…”, “root partition”. (2) The all-powerful admin account, uid 0. agentd deliberately does not run as root.",""],
+ ["rw / ro","read-write / read-only","Whether the system may change files on a drawer. Our options line says rw.",""],
+ ["console= · tty · ttyS0","tty = teletype (old typing terminals); S = serial","Where the kernel prints its messages. tty1 = the first screen; ttyS0 = the first serial port (a text cable; the test VM uses it).","tty"],
+ ["/sbin/init · PID 1","process ID number 1","The first program the kernel starts. It's the parent of all other programs, and if it dies the machine stops. On our Debian image it's systemd. On the old Alpine version it was our own agent-init.","ps -p 1 -o comm="],
+ ["systemd","system + d(aemon)","The supervisor. It reads unit files, starts things in dependency order, restarts crashed ones, and holds sockets open.","systemctl status"],
+ ["daemon (…d)","from Greek myth: a helpful background spirit","A program that runs in the background with no window. agentd, journald, udevd, logind… The trailing d usually means daemon.",""],
+ ["unit · .service · .socket · .target · .path","unit = one job for systemd","A text file describing a job. .service = a program to run. .socket = a phone line to hold open. .target = a goal or group (“desktop ready”). .path = watch a file for changes.","systemctl cat agentd.service"],
+ ["@ and %i","template + instance","agentd-apps@.service is a template. agentd-apps@1000 is one copy of it for user 1000, and %i inside the file becomes 1000.","systemctl list-units 'user@*'"],
+ ["Requires / Wants / Before / After","dependency words in unit files","Requires = must have it, or fail. Wants = would like it. Before/After = the order to start in.",""],
+ [".wants/ folder","a folder of shortcuts","A shortcut placed in multi-user.target.wants/ means “switched on: start it when reaching that goal”. systemctl enable creates these.","ls /etc/systemd/system/multi-user.target.wants"],
+ ["symlink (→)","symbolic link","A shortcut file that points to another path. /sbin/init → /usr/lib/systemd/systemd.","ls -l /sbin/init"],
+ ["socket · .sock","a plug socket","A phone line between two programs, which shows up as a file. /run/agentd.sock is how the console reaches agentd. Its file permissions decide who may call.","ls -l /run/*.sock"],
+ ["socket activation · fd 3","fd = file descriptor (a numbered open line)","systemd creates the socket first, then passes it to the program when it starts. A program's open lines are numbered 0 (input), 1 (output), 2 (errors), so the first extra one is 3.",""],
+ ["uid · gid · group","user ID · group ID","Every account is a number. You are probably 1000. A group is a named list of accounts. agentd-users = the people allowed to call the agent.","id"],
+ ["PAM","Pluggable Authentication Modules","The library that checks your password against /etc/shadow when you log in.",""],
+ ["DynamicUser","a made-up user","systemd invents a temporary account for agentd each time it starts, so agentd never runs as root.",""],
+ ["journal · journald","a log book","Where every program's output is collected. agentd writes its JSON events here.","journalctl -b | head"],
+ ["JSON line","JavaScript Object Notation","One event per line, like {\"ts_ms\":1700,\"event\":\"AGENTD_READY\"}. Easy for programs to read, which is why the console turns them into sentences for you.",""],
+ ["curl","“see URL”","A command-line program that talks to websites. agentd uses it to reach Gemini.",""],
+ ["sandbox · bubblewrap (bwrap)","a closed box to play in","Runs an app operation with no network and a read-only system, so it can only touch what it was given.",""],
+ [".deb · apt · package","Debian package","A bundle of files plus install scripts. scripts/build-deb.sh packs agentd into agentd_*.deb.","dpkg -L cron | head"],
+];
+const wl = document.getElementById("wordlist"), wq = document.getElementById("wq");
+function words(f) {
+  f = (f || "").toLowerCase();
+  wl.innerHTML = WORDS.filter(w => !f || w.join(" ").toLowerCase().includes(f)).map(([w, s, m, c]) =>
+    `<div class="word"><div class="w">${esc(w)}</div><div class="split">${esc(s)}</div><div class="m">${esc(m)}</div>${c ? `<div class="see">see it: ${esc(c)}</div>` : ""}</div>`).join("")
+    || `<p class="sub">No word matches “${esc(f)}”. Ask me and I'll add it.</p>`;
+}
+wq.addEventListener("input", () => words(wq.value));
+words("");
+</script>
